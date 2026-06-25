@@ -1,0 +1,59 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Household {
+  id String @id @default(uuid())
+
+  name       String
+  apartments Apartment[]
+
+  addressId String   @unique
+  address   Address  @relation(fields: [addressId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Apartment {
+  id     String @id @default(uuid())
+  number Int
+
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  utilities   Utility[]
+}
+
+model Utility {
+  id String @id @default(uuid())
+
+  amount      Float
+  billingDate DateTime    @default(now())
+  apartmentId String
+  apartment   Apartment   @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  typeId      String
+  type        UtilityType @relation(fields: [typeId], references: [id], onDelete: Cascade)
+}
+
+model UtilityType {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  utilities Utility[]
+}
+
+model Address {
+  id           String @id @default(uuid())
+  street       String
+  streetNumber String
+
+  household Household?
+}
